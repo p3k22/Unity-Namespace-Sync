@@ -1,0 +1,6 @@
+{
+  "name": "P3k.NamespaceSync.Editor",
+  "includePlatforms": [
+    "Editor"
+  ]
+}

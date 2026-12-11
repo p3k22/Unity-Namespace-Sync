@@ -1,0 +1,6 @@
+{
+  "name": "com.p3k22.namespace-sync",
+  "version": "1.0.0",
+  "displayName": "Namespace Sync",
+  "description": "Synchronizes C# namespaces with Unity project folder structure."
+}
