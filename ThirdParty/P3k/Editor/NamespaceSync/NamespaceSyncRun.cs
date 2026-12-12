@@ -18,17 +18,21 @@ namespace P3k.FF7R.Editor.Tools.NamespaceSync
 
       private readonly HashSet<string> _filterWords;
 
+      private readonly string _namespacePrefix;
+
       private readonly bool _dryRun;
 
       private readonly List<string> _log = new();
 
       ///<summary>
-      /// Prepares a pass over the folder (project relative) using the words to leave out of the namespaces.
+      /// Prepares a pass over the project relative folder with the namespace filters and prefix.
       ///</summary>
-      internal NamespaceSyncRun(string projectRelativeFolder, HashSet<string> filterWords, bool dryRun)
+      internal NamespaceSyncRun(
+         string projectRelativeFolder, HashSet<string> filterWords, string namespacePrefix, bool dryRun)
       {
          _folderPath = ProjectPaths.ToAbsolutePath(projectRelativeFolder);
          _filterWords = filterWords;
+         _namespacePrefix = namespacePrefix;
          _dryRun = dryRun;
       }
 
@@ -110,7 +114,7 @@ namespace P3k.FF7R.Editor.Tools.NamespaceSync
       private bool RewriteNamespace(SourceFile file, out string note)
       {
          var folder = ProjectPaths.ToProjectRelativePath(Path.GetDirectoryName(file.Path));
-         var namespaceName = NamespaceNamer.BuildNamespace(folder, _filterWords);
+         var namespaceName = NamespaceNamer.BuildNamespace(folder, _filterWords, _namespacePrefix);
 
          if (namespaceName.Length == 0)
          {

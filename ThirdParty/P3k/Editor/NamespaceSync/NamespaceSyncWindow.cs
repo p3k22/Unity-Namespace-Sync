@@ -9,8 +9,9 @@ namespace P3k.FF7R.Editor.Tools.NamespaceSync
 
    ///<summary>
    /// Pick a folder and a list of words to leave out; Go then gives every .cs file under that folder a namespace built
-   /// from the file's own folder path, minus the filtered words. Files without a namespace get one, files with one are
-   /// renamed. Folder Assets/P3k/FF7R/Runtime/Utilities with the words Assets and Runtime becomes P3k.FF7R.Utilities.
+   /// from an optional prefix and the file's folder path, minus the filtered words. The tool adds missing namespaces and
+   /// renames existing ones. Folder Assets/P3k/FF7R/Runtime/Utilities with Assets and Runtime filtered becomes
+   /// P3k.FF7R.Utilities.
    /// Usings and fully qualified names in the other scripts under Assets are updated to match.
    ///</summary>
    internal sealed class NamespaceSyncWindow : EditorWindow
@@ -19,6 +20,8 @@ namespace P3k.FF7R.Editor.Tools.NamespaceSync
 
       private const string FILTER_PREF = "P3k.NamespaceSync.Filter";
 
+      private const string PREFIX_PREF = "P3k.NamespaceSync.Prefix";
+
       private const string DRY_RUN_PREF = "P3k.NamespaceSync.DryRun";
 
       private readonly List<string> _log = new();
@@ -26,6 +29,7 @@ namespace P3k.FF7R.Editor.Tools.NamespaceSync
       private string _folder = string.Empty;
 
       private string _filterWords = "Assets\nRuntime";
+      private string _namespacePrefix = string.Empty;
 
       private bool _dryRun = true;
 
@@ -41,31 +45,34 @@ namespace P3k.FF7R.Editor.Tools.NamespaceSync
       }
 
       ///<summary>
-      /// Restores the folder, the filter words and the dry run choice from the last session.
+      /// Restores the settings from the last session.
       ///</summary>
       private void OnEnable()
       {
          _folder = EditorPrefs.GetString(FOLDER_PREF, _folder);
          _filterWords = EditorPrefs.GetString(FILTER_PREF, _filterWords);
+         _namespacePrefix = EditorPrefs.GetString(PREFIX_PREF, _namespacePrefix);
          _dryRun = EditorPrefs.GetBool(DRY_RUN_PREF, _dryRun);
       }
 
       ///<summary>
-      /// Remembers the folder, the filter words and the dry run choice for the next session.
+      /// Saves the settings for the next session.
       ///</summary>
       private void OnDisable()
       {
          EditorPrefs.SetString(FOLDER_PREF, _folder);
          EditorPrefs.SetString(FILTER_PREF, _filterWords);
+         EditorPrefs.SetString(PREFIX_PREF, _namespacePrefix);
          EditorPrefs.SetBool(DRY_RUN_PREF, _dryRun);
       }
 
       ///<summary>
-      /// Draws the folder row, the filter words, the dry run toggle, the Go button and the result log.
+      /// Draws the settings, the Go button and the result log.
       ///</summary>
       private void OnGUI()
       {
          DrawFolderRow();
+         _namespacePrefix = EditorGUILayout.TextField(new GUIContent("Preffix", "Example: Company.Project"), _namespacePrefix);
 
          EditorGUILayout.LabelField("Words to leave out of the namespace (one per line, or comma separated)");
          _filterWords = EditorGUILayout.TextArea(_filterWords, GUILayout.MinHeight(60));
@@ -152,7 +159,8 @@ namespace P3k.FF7R.Editor.Tools.NamespaceSync
       {
          OnDisable();
 
-         var run = new NamespaceSyncRun(_folder, NamespaceNamer.ParseFilterWords(_filterWords), _dryRun);
+         var run = new NamespaceSyncRun(
+            _folder, NamespaceNamer.ParseFilterWords(_filterWords), _namespacePrefix, _dryRun);
          _log.Clear();
          _log.AddRange(run.Execute());
 

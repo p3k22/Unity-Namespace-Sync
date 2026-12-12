@@ -30,11 +30,11 @@ namespace P3k.FF7R.Editor.Tools.NamespaceSync
       }
 
       ///<summary>
-      /// Turns a project relative folder such as Assets/P3k/FF7R into a dotted namespace, dropping filtered folders.
+      /// Builds a dotted namespace from a prefix and the project relative folder, dropping filtered folders.
       ///</summary>
-      internal static string BuildNamespace(string projectRelativeFolder, HashSet<string> filterWords)
+      internal static string BuildNamespace(string projectRelativeFolder, HashSet<string> filterWords, string prefix)
       {
-         var identifiers = new List<string>();
+         var identifiers = new List<string>(ToIdentifiers(prefix));
 
          foreach (var folderName in projectRelativeFolder.Split('/'))
          {
